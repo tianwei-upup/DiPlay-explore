@@ -1,5 +1,6 @@
 package com.shilapi.xcertplay
 
+import android.os.Looper
 import com.shilapi.xcertplay.airplay.AirPlaySessionListener
 import com.shilapi.xcertplay.orchestration.CarPlayController
 import java.io.Closeable
@@ -12,6 +13,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
@@ -52,5 +54,16 @@ class CarPlayConnectionDiagnosticLogTest {
         listener.onDebugLog("${CarPlayController.CONNECTION_DIAGNOSTIC_PREFIX} attempt=1 token=private-token")
         assertTrue(AsyncDiagnosticLog.awaitIdle(2_000))
         assertFalse(log.contains("private-token"))
+    }
+
+    @Test fun activeControllerKeepsRecordingWhileMenuIsOpen() {
+        activity.javaClass.getDeclaredField("restartGeneration").apply { isAccessible = true }.set(activity, 1)
+        activity.javaClass.getDeclaredField("menuOpen").apply { isAccessible = true }.set(activity, true)
+        listener.onDebugLog("airplay control response status=200 contentBytes=32")
+        shadowOf(Looper.getMainLooper()).idle()
+        val sessionLog = activity.javaClass.getDeclaredField("sessionLog").apply { isAccessible = true }
+            .get(activity) as SessionLogFile
+        assertTrue(sessionLog.awaitIdle(2_000))
+        assertTrue(log.contains("airplay control response status=200 contentBytes=32"))
     }
 }

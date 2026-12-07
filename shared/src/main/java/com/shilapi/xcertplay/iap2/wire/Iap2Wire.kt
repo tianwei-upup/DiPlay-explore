@@ -132,6 +132,7 @@ class Iap2Frame(messageId: Int, payload: ByteArray) {
 
     /** A defensive copy of the body, excluding the CSM header. */
     val payload: ByteArray get() = body.copyOf()
+    internal val payloadSize: Int get() = body.size
 
     fun body(): Iap2ParameterList = Iap2ParameterList.parse(body)
 

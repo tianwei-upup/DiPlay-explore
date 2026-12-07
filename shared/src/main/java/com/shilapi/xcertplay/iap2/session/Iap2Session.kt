@@ -91,6 +91,10 @@ class Iap2Session private constructor(
     }
 
     private fun emitFrameTrace(direction: Iap2TraceDirection, frame: Iap2Frame) {
+        emitTrace(
+            "iap2 frame direction=${direction.label} transport=$traceContext " +
+                "id=0x${frame.messageId.toString(16).padStart(4, '0')} contentBytes=${frame.payloadSize}",
+        )
         try {
             emitTrace(Iap2FrameFormatter.format(direction, traceContext, frame))
         } catch (failure: Exception) {

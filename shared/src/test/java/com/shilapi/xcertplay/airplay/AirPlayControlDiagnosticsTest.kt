@@ -12,4 +12,11 @@ class AirPlayControlDiagnosticsTest {
         assertEquals("airplay control request method=OTHER route=other contentBytes=0",
             AirPlayControlDiagnostics.request("Jane's iPhone\npassword=secret", "/private-secret", 0))
     }
+
+    @Test fun identifiesRecurringRequestsWithoutRecordingQueryValues() {
+        assertEquals("airplay control request method=POST route=feedback contentBytes=0",
+            AirPlayControlDiagnostics.request("POST", "/feedback?token=secret", 0))
+        assertEquals("airplay control request method=POST route=command contentBytes=128",
+            AirPlayControlDiagnostics.request("POST", "/command?token=secret", 128))
+    }
 }

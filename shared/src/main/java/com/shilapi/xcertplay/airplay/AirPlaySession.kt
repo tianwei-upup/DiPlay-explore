@@ -536,10 +536,7 @@ class AirPlaySession(
                             "airplay rx ${request.method} ${request.path} cseq=$cseq body=${request.body.size}",
                             showInDebugOverlay,
                         )
-                        if (showInDebugOverlay) debugLog(
-                            AirPlayControlDiagnostics.request(request.method, request.path, request.body.size),
-                            false,
-                        )
+                        debugLog(AirPlayControlDiagnostics.request(request.method, request.path, request.body.size))
                         trace {
                             if (request.videoResource) "airplay video control rx stream=${request.headers["x-apple-streamid"]} bodyBytes=${request.body.size}"
                             else "airplay control rx headers=${request.headers} " +
@@ -563,9 +560,8 @@ class AirPlaySession(
                             "airplay tx status=${response.status ?: 200} cseq=$cseq body=${response.body.size}",
                             showInDebugOverlay,
                         )
-                        if (showInDebugOverlay) debugLog(
+                        debugLog(
                             "airplay control response status=${response.status ?: 200} contentBytes=${response.body.size}",
-                            false,
                         )
                         val wire = RtspMessage.buildResponse(request, response)
                         trace { "airplay control tx wireHex=${wire.toHex()}" }
